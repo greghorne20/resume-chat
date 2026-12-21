@@ -4,6 +4,7 @@ import json
 import socket
 import threading
 import time
+from typing import Any
 
 import pytest
 import uvicorn
@@ -13,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 
-calls: list[dict] = []
+calls: list[dict[str, Any]] = []
 fake = FastAPI()
 fail = {"on": False}
 truncate = {"on": False}
@@ -36,8 +37,19 @@ async def messages(request: Request):
         deltas = [{"type": "input_json_delta", "partial_json": '{"skill_name": "greg-horne-resume"}'}]
     usage = {"input_tokens": 1, "output_tokens": 1}
     events = [
-        {"type": "message_start", "message": {"id": "m", "type": "message", "role": "assistant",
-         "model": body["model"], "content": [], "stop_reason": None, "stop_sequence": None, "usage": usage}},
+        {
+            "type": "message_start",
+            "message": {
+                "id": "m",
+                "type": "message",
+                "role": "assistant",
+                "model": body["model"],
+                "content": [],
+                "stop_reason": None,
+                "stop_sequence": None,
+                "usage": usage,
+            },
+        },
         {"type": "content_block_start", "index": 0, "content_block": block},
         *({"type": "content_block_delta", "index": 0, "delta": d} for d in deltas),
         {"type": "content_block_stop", "index": 0},

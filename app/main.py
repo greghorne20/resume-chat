@@ -4,11 +4,11 @@ import asyncio
 import json
 import logging
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -20,6 +20,7 @@ MAX_BODY_BYTES = 40_000
 MAX_TURNS = 15
 REPLY_TIMEOUT_SECONDS = 60
 CONTACT = "You can reach Greg at greg@greghorne.dev."
+CUT_OFF = f"That answer was cut off. Try a narrower question. {CONTACT}"
 
 log = logging.getLogger("resume")
 
@@ -35,7 +36,7 @@ def sse(**event: str) -> str:
 
 def visitor_id(request: Request) -> str:
     # Railway's proxy sets X-Real-IP. Anywhere else the header is untrusted.
-    if os.getenv("RAILWAY_ENVIRONMENT_NAME") and (ip := request.headers.get("x-real-ip")):
+    if os.getenv("RAILWAY_ENVIRONMENT_NAME", "") and (ip := request.headers.get("x-real-ip", "")):
         return ip
     return request.client.host if request.client else "unknown"
 
@@ -50,7 +51,9 @@ def create_app() -> FastAPI:
     )
 
     @app.middleware("http")
-    async def security_headers(request: Request, call_next):
+    async def security_headers(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
@@ -67,14 +70,15 @@ def create_app() -> FastAPI:
                 async with asyncio.timeout(REPLY_TIMEOUT_SECONDS):
                     async for update in agent.run(message, stream=True, session=chat.session):
                         for content in update.contents:
-                            if content.type == "function_call" and content.name:
+                            # Streamed function_call chunks after the first have name "".
+                            if content.type == "function_call" and content.name not in (None, ""):
                                 yield sse(type="tool", name=content.name)
                         if update.text:
                             yield sse(type="text", text=update.text)
                         finish_reason = update.finish_reason or finish_reason
                 if finish_reason == "length":  # hit max_tokens: say so instead of stopping mid-sentence
                     log.warning("Reply cut off at max_tokens")
-                    yield sse(type="error", text=f"That answer was cut off. Try a narrower question. {CONTACT}")
+                    yield sse(type="error", text=CUT_OFF)
                 else:
                     yield sse(type="done")
             except Exception as error:  # the visitor gets a safe message; details go to the log
@@ -92,7 +96,7 @@ def create_app() -> FastAPI:
             raise HTTPException(422, "Messages must be 1 to 6,000 characters.") from None
         if not body.message.strip():
             raise HTTPException(422, "Messages must be 1 to 6,000 characters.")
-        if refused := limiter.check(visitor_id(request)):
+        if (refused := limiter.check(visitor_id(request))) is not None:
             raise HTTPException(429, f"{refused} {CONTACT}")
         chat_id, chat = chats.get_or_create(body.chat_id)
         if chat.turns >= MAX_TURNS:

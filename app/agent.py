@@ -2,8 +2,9 @@
 
 import os
 from pathlib import Path
+from typing import Any, override
 
-from agent_framework import Agent, SkillsProvider
+from agent_framework import Agent, AgentSession, SessionContext, SkillsProvider, SupportsAgentRun
 from agent_framework_anthropic import AnthropicClient
 
 SKILLS_DIR = Path(__file__).parent.parent / "skills"
@@ -32,7 +33,15 @@ Rules:
 class LoadOnlySkillsProvider(SkillsProvider):
     """The stock provider also offers resource and script tools. This public agent needs neither."""
 
-    async def before_run(self, *, agent, session, context, state) -> None:
+    @override
+    async def before_run(
+        self,
+        *,
+        agent: SupportsAgentRun,
+        session: AgentSession,
+        context: SessionContext,
+        state: dict[str, Any],
+    ) -> None:
         await super().before_run(agent=agent, session=session, context=context, state=state)
         context.tools[:] = [t for t in context.tools if t.name == self.LOAD_SKILL_TOOL_NAME]
 

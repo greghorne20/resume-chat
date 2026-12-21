@@ -4,9 +4,11 @@ Greg Horne's resume as a public chat agent. See README.md for layout, local setu
 
 ## Commands
 
-- Setup: `uv sync`
-- Test: `uv run pytest -q` (uses a fake Anthropic API; no key needed)
-- Run: `uv run uvicorn app.main:create_app --factory --reload` (needs `ANTHROPIC_API_KEY`)
+- Setup: `make setup`
+- Check: `make check` (ruff format check, ruff lint, ty, pytest; uses a fake Anthropic API, no key)
+- Format: `make fmt`
+- Run: `make run` (needs `ANTHROPIC_API_KEY`)
+- Image: `make docker` (builds and checks `/health`)
 
 ## Rules
 
@@ -25,3 +27,8 @@ Greg Horne's resume as a public chat agent. See README.md for layout, local setu
 - Agent Framework's Anthropic package is a pinned beta. Rerun the tests after any upgrade.
 - Use uv for dependencies and the venv (`uv add`, `uv lock`, `uv sync`). Don't use pip or
   requirements files. Commit `uv.lock`.
+- Run `make check` before committing. CI runs the same steps and must stay green.
+- ty treats every rule as an error. Fix the code rather than adding ignores; if an ignore is
+  unavoidable, scope it to one rule on one line and say why.
+- A push to `master` deploys to Railway once CI passes. Work on branches; never push to
+  `master` without Greg's approval.

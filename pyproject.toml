@@ -1,0 +1,24 @@
+[project]
+name = "resume-chat"
+version = "0.1.0"
+description = "Greg Horne's resume as a public chat agent (greghorne.dev)"
+requires-python = ">=3.13"
+dependencies = [
+    "agent-framework-core==1.29.0",
+    "agent-framework-anthropic==1.0.0b261215",
+    "anthropic==2.23.0",
+    "fastapi==0.168.3",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "httpx==0.29.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

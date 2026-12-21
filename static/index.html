@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greg Horne: Principal Software Engineer</title>
+<meta name="description" content="Greg Horne's resume, as an agent you can ask questions.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Greg Horne</h1>
+  <p class="role">Principal Software Engineer · Technical Leader</p>
+  <nav aria-label="Resume and contact">
+    <a href="/horne_greg_resume.pdf">Resume</a>
+    <a href="/horne_greg_resume_plain.pdf">Plain resume</a>
+    <a href="/SKILL.md">SKILL.md</a>
+    <a href="mailto:greg@greghorne.dev">Email</a>
+  </nav>
+</header>
+<main>
+  <section id="intro">
+    <h2>Ask my resume.</h2>
+    <p>My resume is an Agent Skill. This AI agent loads it and answers questions about my work, or compares it with a job description you paste in.</p>
+    <div id="starters">
+      <button type="button">What has Greg built with agentic AI?</button>
+      <button type="button">How has he led engineering teams?</button>
+      <button type="button">What are his strongest technical skills?</button>
+    </div>
+  </section>
+  <div id="log" role="log" aria-live="polite"></div>
+</main>
+<footer>
+  <form id="form">
+    <label for="message" class="sr">Your question</label>
+    <textarea id="message" rows="1" maxlength="6000" placeholder="Ask, or paste a job post" required></textarea>
+    <button id="send" type="submit">Send</button>
+  </form>
+  <p>AI answers can be wrong. The PDF is the official version. Please don't share anything sensitive.</p>
+</footer>
+<script src="/chat.js" defer></script>
+</body>
+</html>

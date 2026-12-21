@@ -1,0 +1,50 @@
+# Runs the same steps as `make check`, then builds the image. Railway waits for this
+# workflow to pass ("Wait for CI") before deploying a push to master.
+#
+# No secrets: the tests use a fake Anthropic API.
+
+name: check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to the same branch cancels the older run.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Reads .python-version, so CI uses the same Python as the image.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      # --frozen installs exactly what uv.lock says instead of re-resolving.
+      - name: Install
+        run: uv sync --frozen
+
+      - name: Format
+        run: uv run ruff format --check .
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Types
+        run: uv run ty check --error-on-warning
+
+      - name: Test
+        run: uv run pytest -q
+
+      # Catch a broken Dockerfile here rather than in a failed Railway deploy.
+      - name: Docker build
+        run: make docker

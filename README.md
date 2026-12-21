@@ -16,25 +16,39 @@ browser ── POST /api/chat (SSE) ──> FastAPI ──> Agent Framework ─�
 
 The agent has one tool, `load_skill`. Everything in its context is meant to be public.
 
-## Run locally
+## Develop
 
-Dependencies are managed with [uv](https://docs.astral.sh/uv/).
+Dependencies are managed with [uv](https://docs.astral.sh/uv/). `make` lists every target.
 
 ```sh
-uv sync
+make setup                     # uv sync
 export ANTHROPIC_API_KEY=...
-uv run uvicorn app.main:create_app --factory --reload
+make run                       # http://localhost:8000, with reload
+make check                     # format check, lint (ruff), types (ty), tests
+make fmt                       # apply ruff format
+make docker                    # build the image and check /health
 ```
 
-`uv run pytest` runs against a fake Anthropic API, so it needs no key.
+The tests run against a fake Anthropic API, so `make check` needs no key.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the `make check` steps and builds the image on
+every pull request and every push to `master`.
 
 ## Deploy to Railway
 
-1. Push this folder to a GitHub repo. In Railway, create a project from that repo.
-2. In the service's variables, add `ANTHROPIC_API_KEY`. Use a key made only for this site, in its
-   own Anthropic workspace with a low monthly spend limit.
-3. Generate a Railway domain and test the chat there.
-4. Add `greghorne.dev` as a custom domain and create the DNS records Railway shows.
+Railway deploys every push to `master` after CI passes. Work on a branch and merge through a pull
+request; pushing a branch deploys nothing.
+
+One-time setup:
+
+1. In Railway, create a project from the `greghorne20/resume-chat` GitHub repo.
+2. In the service's variables, add `ANTHROPIC_API_KEY` before the first deploy; the app won't
+   start without it. Use a key made only for this site, in its own Anthropic workspace with a
+   low monthly spend limit.
+3. In the service's settings, set the deploy branch to `master` and turn on **Wait for CI**, so a
+   push deploys only after the `check` workflow passes.
+4. Generate a Railway domain and test the chat there.
+5. Add `greghorne.dev` as a custom domain and create the DNS records Railway shows.
 
 A root domain needs a DNS provider with CNAME flattening or ALIAS records, such as Cloudflare. If
 you change nameservers, copy every existing record first, especially MX and TXT, or email to the
@@ -51,4 +65,4 @@ Keep it at one replica: limits and chat history live in memory and reset on each
 
 ## Update the resume
 
-Edit `skills/greg-horne-resume/SKILL.md`, replace the PDFs in `static/`, and push.
+Edit `skills/greg-horne-resume/SKILL.md`, replace the PDFs in `static/`, and merge to `master`.

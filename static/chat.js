@@ -176,6 +176,15 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// A starter with data-fill puts a prompt in the box for the visitor to finish (a pasted job
+// description); the others send their text straight away.
 $("starters").addEventListener("click", (event) => {
-  if (event.target.matches("button")) ask(event.target.textContent);
+  const button = event.target.closest("button");
+  if (!button) return;
+  const fill = button.dataset.fill;
+  if (fill === undefined) return ask(button.textContent);
+  input.value = `${fill}\n\n`;
+  resize();
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
 });

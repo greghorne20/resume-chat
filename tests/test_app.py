@@ -98,7 +98,7 @@ def ask(client, message="What did he build?", **extra):
 def test_loads_skill_then_answers(client):
     events = ask(client)
     assert [e["type"] for e in events] == ["chat", "tool", "text", "text", "done"]
-    assert events[1]["name"] == "load_skill"
+    assert events[1] == {"type": "tool", "name": "load_skill", "skill": "greg-horne-resume"}
     assert "West Chester University" in json.dumps(calls[1]["messages"])  # real skill content arrived
     assert [t["name"] for t in calls[0]["tools"]] == ["load_skill"]
     # Thinking counts against max_tokens; 700 cut job-description answers off mid-sentence.
@@ -169,6 +169,7 @@ def test_both_skills_are_offered_and_projects_loads(client):
     load["skill"] = "greg-horne-projects"
     events = ask(client, "What side projects has he built?")
     assert [e["type"] for e in events] == ["chat", "tool", "text", "text", "done"]
+    assert events[1]["skill"] == "greg-horne-projects"  # the page shows which skill loaded
     system = json.dumps(calls[0]["system"])
     assert "greg-horne-resume" in system and "greg-horne-projects" in system
     assert "Sleeper draft assistant" in json.dumps(calls[1]["messages"])

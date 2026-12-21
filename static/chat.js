@@ -10,20 +10,67 @@ function add(tag, className, parent, text = "") {
   return node;
 }
 
-// Renders bold and "- " bullets as DOM nodes. Model output never becomes HTML.
-function inline(node, text) {
-  text.split(/\*\*(.+?)\*\*/).forEach((part, i) => {
-    if (i % 2) add("strong", "", node, part);
-    else node.append(part);
-  });
+// Renders a small Markdown subset as DOM nodes; model output never becomes HTML.
+// Inline: `code`, **bold**, *italic* or _italic_, and links. Blocks: paragraphs, "- " and
+// "1. " lists. Anything else (headings, tables, raw HTML) stays plain text.
+const INLINE =
+  /`([^`\n]+)`|\*\*(.+?)\*\*|(?<![\w*])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?![\w*])|(?<![\w_])_([^_\s](?:[^_\n]*[^_\s])?)_(?![\w_])|\[([^\]\n]+)\]\(([^\s)]+)\)|(https:\/\/[^\s<>()\]]*[^\s<>()\].,;:!?'"])|\b(greg@greghorne\.dev)\b/g;
+
+// Only Greg's own pages are clickable. Any other URL stays text, so a pasted job post can't
+// get the agent to put a live link on this site.
+function allowed(target) {
+  let url;
+  try { url = new URL(target); } catch { return null; }
+  if (url.username || url.password) return null;
+  if (url.protocol === "mailto:") return url.pathname.toLowerCase() === "greg@greghorne.dev" ? url.href : null;
+  if (url.protocol !== "https:") return null;
+  if (url.hostname === "resume.greghorne.dev") return url.href;
+  if (url.hostname === "github.com" && /^\/greghorne20(\/|$)/.test(url.pathname)) return url.href;
+  return null;
 }
+
+function link(node, label, target, original) {
+  const href = allowed(target);
+  if (!href) return node.append(original);
+  const a = add("a", "", node, label);
+  a.href = href;
+  a.rel = "noopener noreferrer nofollow";
+  if (href.startsWith("https:")) a.target = "_blank";
+}
+
+function inline(node, text) {
+  let last = 0;
+  for (const m of text.matchAll(INLINE)) {
+    const [all, code, bold, star, under, label, target, url, email] = m;
+    node.append(text.slice(last, m.index));
+    last = m.index + all.length;
+    if (code !== undefined) add("code", "", node, code);
+    else if (bold !== undefined) inline(add("strong", "", node), bold);
+    else if ((star ?? under) !== undefined) inline(add("em", "", node), star ?? under);
+    else if (label !== undefined) link(node, label, target, all);
+    else if (url !== undefined) link(node, url, url, all);
+    else link(node, email, `mailto:${email}`, all);
+  }
+  node.append(text.slice(last));
+}
+
 function render(node, text) {
   node.replaceChildren();
   let list = null;
   for (const line of text.split("\n")) {
-    const bullet = line.match(/^\s*[-*]\s+(.*)/);
-    if (bullet) inline(add("li", "", (list ??= add("ul", "", node))), bullet[1]);
-    else if (line.trim()) { list = null; inline(add("p", "", node), line); }
+    const bullet = line.match(/^\s*[-*•]\s+(.*)/);
+    const numbered = line.match(/^\s*(\d{1,3})[.)]\s+(.*)/);
+    if (bullet || numbered) {
+      const kind = bullet ? "UL" : "OL";
+      if (list?.tagName !== kind) {
+        list = add(kind.toLowerCase(), "", node);
+        if (numbered && numbered[1] !== "1") list.start = Number(numbered[1]);
+      }
+      inline(add("li", "", list), bullet ? bullet[1] : numbered[2]);
+    } else if (line.trim()) {
+      list = null;
+      inline(add("p", "", node), line);
+    }
   }
 }
 
@@ -46,6 +93,7 @@ async function ask(message) {
   const body = add("div", "", box);
   scrollTo(0, document.documentElement.scrollHeight);
   let text = "", loaded = "", finished = false;
+  const skills = [];
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -68,7 +116,10 @@ async function ask(message) {
         const event = JSON.parse(raw.slice(6));
         if (event.type === "chat") chatId = event.id;
         if (event.type === "tool") {
-          loaded = event.name === "load_skill" ? "loaded skill: greg-horne-resume" : event.name;
+          if (event.name === "load_skill") {
+            if (event.skill && !skills.includes(event.skill)) skills.push(event.skill);
+            loaded = skills.length ? `loaded ${skills.length > 1 ? "skills" : "skill"}: ${skills.join(", ")}` : "loaded skill";
+          } else loaded = event.name;
           trace.textContent = loaded;
           if (text) text += "\n";
         }

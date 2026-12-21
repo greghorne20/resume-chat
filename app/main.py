@@ -5,6 +5,7 @@ import json
 import logging
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -19,6 +20,7 @@ STATIC = Path(__file__).parent.parent / "static"
 MAX_BODY_BYTES = 40_000
 MAX_TURNS = 15
 REPLY_TIMEOUT_SECONDS = 60
+SKILL_NAMES = frozenset(d.name for d in SKILLS_DIR.iterdir() if d.is_dir())
 CONTACT = "You can reach Greg at greg@greghorne.dev."
 CUT_OFF = f"That answer was cut off. Try a narrower question. {CONTACT}"
 
@@ -28,6 +30,20 @@ log = logging.getLogger("resume")
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=6_000)  # room for a job description
     chat_id: str | None = Field(default=None, max_length=64)
+
+
+@dataclass
+class ToolCall:
+    name: str = ""
+    arguments: str = ""
+
+    def skill(self) -> str:
+        """The skill a load_skill call asked for, if it names one that exists."""
+        try:
+            name = json.loads(self.arguments).get("skill_name")
+        except (ValueError, AttributeError):
+            return ""
+        return name if isinstance(name, str) and name in SKILL_NAMES else ""
 
 
 def sse(**event: str) -> str:
@@ -67,12 +83,21 @@ def create_app() -> FastAPI:
         async with chat.lock:
             try:
                 finish_reason = None
+                tool_calls: dict[str, ToolCall] = {}  # call_id -> name and streamed arguments
                 async with asyncio.timeout(REPLY_TIMEOUT_SECONDS):
                     async for update in agent.run(message, stream=True, session=chat.session):
                         for content in update.contents:
-                            # Streamed function_call chunks after the first have name "".
-                            if content.type == "function_call" and content.name not in (None, ""):
-                                yield sse(type="tool", name=content.name)
+                            if content.call_id is None:
+                                continue
+                            if content.type == "function_call":
+                                # The first chunk carries the name; later chunks carry argument text.
+                                call = tool_calls.setdefault(content.call_id, ToolCall())
+                                call.name = content.name or call.name
+                                if isinstance(content.arguments, str):
+                                    call.arguments += content.arguments
+                            elif content.type == "function_result" and content.call_id in tool_calls:
+                                call = tool_calls.pop(content.call_id)
+                                yield sse(type="tool", name=call.name, skill=call.skill())
                         if update.text:
                             yield sse(type="text", text=update.text)
                         finish_reason = update.finish_reason or finish_reason

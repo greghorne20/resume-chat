@@ -1,4 +1,4 @@
-"""greghorne.dev: a static page and a streaming chat endpoint."""
+"""resume.greghorne.dev: a static page and a streaming chat endpoint."""
 
 import asyncio
 import json
@@ -112,11 +112,16 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    def skill_file(name: str) -> FileResponse:
+        return FileResponse(SKILLS_DIR / name / "SKILL.md", media_type="text/markdown; charset=utf-8")
+
     @app.get("/SKILL.md")
-    async def skill() -> FileResponse:
-        return FileResponse(
-            SKILLS_DIR / "greg-horne-resume" / "SKILL.md", media_type="text/markdown; charset=utf-8"
-        )
+    async def resume_skill() -> FileResponse:
+        return skill_file("greg-horne-resume")
+
+    @app.get("/projects/SKILL.md")
+    async def projects_skill() -> FileResponse:
+        return skill_file("greg-horne-projects")
 
     app.mount("/", StaticFiles(directory=STATIC, html=True))
     return app

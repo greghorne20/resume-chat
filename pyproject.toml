@@ -1,7 +1,7 @@
 [project]
 name = "resume-chat"
 version = "0.1.0"
-description = "Greg Horne's resume as a public chat agent (greghorne.dev)"
+description = "Greg Horne's resume as a public chat agent (resume.greghorne.dev)"
 requires-python = ">=3.13"
 dependencies = [
     "agent-framework-core==1.29.0",

@@ -1,4 +1,4 @@
-# greghorne.dev
+# resume.greghorne.dev
 
 Greg Horne's resume as a public chat agent. See README.md for layout, local setup, and deployment.
 
@@ -13,11 +13,12 @@ Greg Horne's resume as a public chat agent. See README.md for layout, local setu
 ## Rules
 
 - This repo and everything in the agent's context are public. Never commit keys or `.env`.
-- `skills/greg-horne-resume/SKILL.md` is the only source of facts about Greg. Never add or change
-  a claim about him, there or in the UI, unless he supplies it.
+- The skills in `skills/` (`greg-horne-resume` and `greg-horne-projects`) are the only source of
+  facts about Greg. Never add or change a claim about him, there or in the UI, unless he supplies it.
 - If a topic is missing from the resume, leave it out. Don't add notes, prompt rules, or comments
   that name what is missing.
-- The skill's folder name must match the `name` in its frontmatter.
+- Each skill's folder name must match the `name` in its frontmatter; a test enforces this.
+- The projects skill presents the side projects as small and simple. Keep it that way.
 - The agent gets one tool, `load_skill`. `LoadOnlySkillsProvider` removes the framework's resource
   and script tools; a test enforces this.
 - Model output is rendered as DOM text nodes, never as HTML.

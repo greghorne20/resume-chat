@@ -159,6 +159,23 @@ input.addEventListener("keydown", (event) => {
     form.requestSubmit();
   }
 });
+// Nav menus are <details>: one open at a time, and a click elsewhere or Escape closes them.
+const menus = [...document.querySelectorAll("nav details")];
+for (const menu of menus) {
+  menu.addEventListener("toggle", () => {
+    if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
+  });
+}
+document.addEventListener("click", (event) => {
+  for (const menu of menus) if (!menu.contains(event.target)) menu.open = false;
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  for (const menu of menus) {
+    if (menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
+  }
+});
+
 $("starters").addEventListener("click", (event) => {
   if (event.target.matches("button")) ask(event.target.textContent);
 });

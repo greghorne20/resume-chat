@@ -1,6 +1,7 @@
 """End-to-end tests against a fake Anthropic API, so no key or spend is needed."""
 
 import json
+import re
 import socket
 import threading
 import time
@@ -173,3 +174,11 @@ def test_both_skills_are_offered_and_projects_loads(client):
     system = json.dumps(calls[0]["system"])
     assert "greg-horne-resume" in system and "greg-horne-projects" in system
     assert "Sleeper draft assistant" in json.dumps(calls[1]["messages"])
+
+
+def test_every_local_link_on_the_page_works(client):
+    page = client.get("/").text
+    links = re.findall(r'(?:href|src)="(/[^"]*)"', page)
+    assert "/horne_greg_resume.pdf" in links and "/projects/SKILL.md" in links
+    for path in links:
+        assert client.get(path).status_code == 200, path

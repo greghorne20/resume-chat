@@ -182,3 +182,24 @@ def test_every_local_link_on_the_page_works(client):
     assert "/horne_greg_resume.pdf" in links and "/projects/SKILL.md" in links
     for path in links:
         assert client.get(path).status_code == 200, path
+
+
+def test_starters(client):
+    page = client.get("/").text
+    starters = page[
+        page.index('<div id="starters">') : page.index("</div>", page.index('<div id="starters">'))
+    ]
+    buttons = re.findall(r"<button([^>]*)>([^<]+)</button>", starters)
+    assert [text for _, text in buttons] == [
+        "How does Greg fit my job description?",
+        "What has Greg built with agentic AI?",
+        "What did Greg do as his AI program grew from 8 to 40+ engineers?",
+        "How was this site built?",
+    ]
+    # Only the first fills the box instead of sending.
+    assert ['data-fill="How does Greg fit this job description?"' in attrs for attrs, _ in buttons] == [
+        True,
+        False,
+        False,
+        False,
+    ]

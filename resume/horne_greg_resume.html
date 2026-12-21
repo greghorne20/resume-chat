@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greg Horne — Resume</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --orange: #c95c1a;
+    --charcoal: #2c2f35;
+    --ink: #1c2128;
+    --mid: #3d4a58;
+    --light: #8a90a0;
+    --muted: #5a6070;
+    --rule: #e4e8ed;
+    --tag-bg: #f0f1f3;
+    --tag-border: #d8dbe2;
+    --card-border: #3e4249;
+  }
+  html { font-size: 14px; }
+  body { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; background: #fff; color: var(--ink); line-height: 1.55; }
+  .page { max-width: 1120px; margin: 2rem auto; background: #fff; padding: 2.8rem 3rem 3rem; box-shadow: 0 4px 32px rgba(0,0,0,.10); }
+
+  .rh { border-bottom: 3px solid var(--orange); padding-bottom: 1.2rem; margin-bottom: 1.4rem; }
+  .rh h1 { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 700; color: var(--ink); letter-spacing: -.5px; margin: 0; }
+  .rh-sub { font-family: 'JetBrains Mono', monospace; font-size: .74rem; font-weight: 400; letter-spacing: .6px; color: var(--orange); margin-top: .28rem; }
+  .rh-contact { display: flex; gap: 1.8rem; margin-top: .55rem; font-size: .82rem; color: var(--muted); flex-wrap: wrap; }
+  .rh { position: relative; }
+  .rh-cta { position: absolute; right: 0; top: .3rem; display: block; background: #b84f12; color: #fff; text-decoration: none; border-radius: 5px; padding: .6rem 1.1rem .65rem; line-height: 1.35; }
+  .rh-cta span { display: block; font-size: .8rem; }
+  .rh-cta strong { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; }
+  .rh-cta:hover { background: #963f0d; }
+  .rh-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (max-width: 640px) { .rh-cta { position: static; display: inline-block; margin-bottom: 1rem; } }
+  .rh-contact a { color: var(--orange); text-decoration: none; }
+
+  .profile { font-size: .88rem; color: var(--mid); line-height: 1.65; margin-bottom: 1.6rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--rule); }
+
+  .slabel { font-family: 'JetBrains Mono', monospace; font-size: .62rem; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink); border-bottom: 1.5px solid var(--orange); padding-bottom: .22rem; display: inline-block; margin-bottom: .85rem; }
+
+  .skills-wrap { margin-bottom: 1.6rem; }
+  .skills-header { display: flex; align-items: baseline; gap: 1.5rem; margin-bottom: .75rem; flex-wrap: wrap; }
+  .skills-legend { display: flex; gap: 1rem; font-size: .65rem; color: var(--light); font-family: 'JetBrains Mono', monospace; align-items: center; flex-wrap: wrap; }
+  .leg-item { display: flex; align-items: center; gap: .35rem; }
+  .leg-swatch { width: 22px; height: 14px; border-radius: 2px; background: var(--tag-bg); }
+  .leg-swatch.s1 { border: 2px solid var(--orange); }
+  .leg-swatch.s2 { border: 2px solid #3a3f4a; }
+  .leg-swatch.s3 { border: 1px solid var(--tag-border); }
+  .stags { display: flex; flex-wrap: wrap; gap: .32rem .48rem; font-size: .75rem; }
+  .sgroups { display: flex; flex-direction: column; gap: .4rem; }
+  .sgroup { display: grid; grid-template-columns: 11.5rem 1fr; align-items: center; column-gap: .8rem; }
+  .sgroup .stags { flex-wrap: nowrap; white-space: nowrap; }
+  .sgroup-lbl { font-family: 'JetBrains Mono', monospace; font-size: .6rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--light); }
+  .stag { background: var(--tag-bg); color: #2d3240; padding: .2rem .55rem; border-radius: 3px; border: 1px solid var(--tag-border); }
+  .stag.s1 { border: 2px solid var(--orange); font-weight: 700; color: var(--ink); }
+  .stag.s2 { border: 2px solid #3a3f4a; font-weight: 700; color: var(--ink); }
+
+  .htl-wrap { margin-bottom: 1.8rem; }
+  .htl-wrap .slabel { display: block; }
+  .htl { position: relative; padding: .5rem 0 1.4rem; }
+  .htl-track { position: absolute; left: 0; right: 0; top: 1.15rem; height: 2px; background: #d8dbe2; border-radius: 1px; }
+  .htl-events { display: flex; justify-content: space-between; position: relative; }
+  .htl-ev { display: flex; flex-direction: column; align-items: center; position: relative; flex: 1; }
+  .htl-ev .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--orange); z-index: 1; flex-shrink: 0; margin-bottom: .35rem; }
+  .htl-ev.acq .dot { width: 9px; height: 9px; background: #fff; border-color: #b0b8c4; box-shadow: 0 0 0 1.5px #b0b8c4; margin-top: 1.5px; }
+  .htl-label { text-align: center; }
+  .htl-yr { font-family: 'JetBrains Mono', monospace; font-size: .55rem; font-weight: 700; color: var(--light); line-height: 1; margin-bottom: .1rem; }
+  .htl-ev.acq .htl-yr { color: #b0b8c4; }
+  .htl-lbl { font-family: 'JetBrains Mono', monospace; font-size: .63rem; font-weight: 700; color: var(--ink); line-height: 1.3; }
+  .htl-ev.acq .htl-lbl { color: var(--light); font-style: italic; font-weight: 400; font-size: .58rem; }
+  .htl-sub { font-size: .6rem; color: var(--muted); line-height: 1.3; margin-top: .06rem; }
+  .htl-bands { display: flex; margin-bottom: .3rem; border-radius: 3px; overflow: hidden; font-family: 'JetBrains Mono', monospace; font-size: .58rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+  .htl-band { padding: .22rem .6rem; color: #fff; }
+  .htl-band.b1 { background: #3a3f4a; }
+  .htl-band.b2 { background: var(--orange); }
+
+  .pgroup { margin-bottom: 1.4rem; }
+  .pgroup-lbl { font-family: 'JetBrains Mono', monospace; font-size: .61rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--light); margin-bottom: .52rem; }
+  .roles { font-size: .8rem; color: var(--muted); margin-bottom: .55rem; }
+  .roles strong { color: var(--ink); font-weight: 600; }
+  .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+  .cards-grid .card-full { grid-column: 1 / -1; }
+
+  .card { background: #fff; border: 1px solid var(--rule); border-left: 3px solid var(--orange); border-radius: 0 5px 5px 0; padding: .75rem .9rem; }
+  .card-title { font-family: 'JetBrains Mono', monospace; font-size: .71rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--orange); margin-bottom: .26rem; }
+  .card-body { font-size: .83rem; color: var(--mid); line-height: 1.58; }
+  .card-body ul { padding-left: 1.05rem; }
+  .card-body li + li { margin-top: .28rem; }
+  .card-body li::marker { color: var(--orange); }
+  .card-body p + ul { margin-top: .35rem; }
+  .card-tech { margin-top: .3rem; font-size: .69rem; color: var(--muted); }
+  .card-tech strong { color: var(--ink); font-weight: 600; }
+
+  .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; margin-top: 1.5rem; align-items: start; }
+  .edu-row { display: flex; justify-content: space-between; align-items: baseline; font-size: .83rem; margin-bottom: .35rem; }
+  .edu-deg { font-weight: 600; color: var(--ink); }
+  .edu-sch { color: var(--muted); }
+  .cert-list { margin-top: .5rem; font-size: .72rem; color: var(--light); font-family: 'JetBrains Mono', monospace; }
+  .cert-list div { margin-bottom: .18rem; }
+  .prior-item { font-size: .8rem; color: var(--muted); margin-bottom: .22rem; display: flex; justify-content: space-between; }
+  .prior-title { color: #2d3240; font-weight: 500; }
+
+  @media print {
+    @page { size: letter; margin: 0.55in 0; }
+    body { font-size: 11.5px; }
+    .page { margin: 0; padding: 0 2cm; box-shadow: none; max-width: 100%; }
+    a:not(.rh-cta) { color: inherit; text-decoration: none; }
+    .rh-cta, .card, .stag, .htl-band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card, .edu-row, .htl-wrap { break-inside: avoid; }
+    .pgroup-lbl, .slabel { break-after: avoid; }
+    .exp-start { break-before: page; display: table; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="rh">
+    <a class="rh-cta" href="https://resume.greghorne.dev"><span>Ask my resume's AI agent</span><strong>resume.greghorne.dev &rarr;</strong></a>
+    <h1>Greg Horne</h1>
+    <div class="rh-sub">Principal Software Engineer &nbsp;&middot;&nbsp; Technical Leader</div>
+    <div class="rh-contact">
+      <a href="mailto:greg@greghorne.dev">greg@greghorne.dev</a>
+      <span>Pottstown, PA</span>
+    </div>
+  </div>
+
+  <div class="profile">
+    Principal software engineer and technical leader with a decade of experience across three U.S. government customers, building mission systems that help analysts and operators make sense of data they couldn&rsquo;t navigate on their own &mdash; from simulating MULTI-INT collection and managing GEOINT collection missions to architecting production agentic AI for intelligence analysis on classified data. Early, hands-on practitioner of AI-assisted development who pairs coding assistants with traditional software engineering principles and teaches other engineers to do the same. Deep experience in distributed microservices, LLM and RAG systems, and containerized deployment.
+  </div>
+
+  <div class="skills-wrap">
+    <div class="skills-header">
+      <div class="slabel">Technical Skills</div>
+      <div class="skills-legend">
+        <div class="leg-item"><div class="leg-swatch s1"></div>strongest</div>
+        <div class="leg-item"><div class="leg-swatch s2"></div>strong</div>
+        <div class="leg-item"><div class="leg-swatch s3"></div>proficient</div>
+      </div>
+    </div>
+    <div class="sgroups">
+      <div class="sgroup"><div class="sgroup-lbl">Coding Agents</div><div class="stags"><span class="stag s1">AI-Assisted Development</span><span class="stag s1">OpenCode</span><span class="stag s1">Agent Skills</span><span class="stag s1">Claude Code</span></div></div>
+      <div class="sgroup"><div class="sgroup-lbl">Agentic AI &amp; LLMs</div><div class="stags"><span class="stag s1">Agentic AI</span><span class="stag s1">LLM Systems</span><span class="stag s1">Microsoft Agent Framework</span><span class="stag s1">MCP</span><span class="stag s1">A2A</span><span class="stag s1">AG-UI</span><span class="stag s1">RAG</span><span class="stag s2">DSPy</span><span class="stag s2">LangFuse</span></div></div>
+      <div class="sgroup"><div class="sgroup-lbl">Architecture &amp; Leadership</div><div class="stags"><span class="stag s1">Software Architecture</span><span class="stag s1">System Design</span><span class="stag s1">Microservices</span><span class="stag s1">Technical Leadership</span><span class="stag s2">Simulation Modeling</span><span class="stag s2">Agile</span><span class="stag s2">Scrum</span></div></div>
+      <div class="sgroup"><div class="sgroup-lbl">Infrastructure &amp; DevOps</div><div class="stags"><span class="stag s1">Kubernetes</span><span class="stag s1">Helm</span><span class="stag s1">Docker</span><span class="stag s1">CI/CD</span><span class="stag s1">DevOps</span><span class="stag s2">AWS</span><span class="stag s2">Rancher</span></div></div>
+      <div class="sgroup"><div class="sgroup-lbl">Languages</div><div class="stags"><span class="stag s1">Python</span><span class="stag s2">Java</span><span class="stag s2">C#/.NET</span><span class="stag s3">TypeScript</span><span class="stag s3">R</span></div></div>
+      <div class="sgroup"><div class="sgroup-lbl">Data</div><div class="stags"><span class="stag s1">SQL</span><span class="stag s2">Weaviate</span><span class="stag s2">OpenSearch</span><span class="stag s2">Valkey</span><span class="stag s2">openCypher</span><span class="stag s2">ArcadeDB</span><span class="stag s3">Neo4j</span></div></div>
+    </div>
+  </div>
+
+  <div class="htl-wrap">
+    <div class="slabel">Career Timeline</div>
+    <div class="htl-bands">
+      <div class="htl-band b1" style="flex:5">Vencore / Perspecta / Peraton</div>
+      <div class="htl-band b2" style="flex:4">Stratagem / Arka / CACI</div>
+    </div>
+    <div class="htl">
+      <div class="htl-track"></div>
+      <div class="htl-events">
+        <div class="htl-ev">
+          <div class="dot"></div>
+          <div class="htl-label">
+            <div class="htl-yr">Jul 2016</div>
+            <div class="htl-lbl">Vencore</div>
+            <div class="htl-sub">Engineer I</div>
+          </div>
+        </div>
+        <div class="htl-ev acq">
+          <div class="dot"></div>
+          <div class="htl-label">
+            <div class="htl-yr">May 2018</div>
+            <div class="htl-lbl">&rarr; Perspecta</div>
+            <div class="htl-sub">Merger</div>
+          </div>
+        </div>
+        <div class="htl-ev">
+          <div class="dot"></div>
+          <div class="htl-label">
+            <div class="htl-yr">Jul 2018</div>
+            <div class="htl-lbl">Promoted</div>
+            <div class="htl-sub">Engineer II</div>
+          </div>
+        </div>
+        <div class="htl-ev acq">
+          <div class="dot"></div>
+          <div class="htl-label">
+            <div class="htl-yr">May 2021</div>
+            <div class="htl-lbl">&rarr; Peraton</div>
+            <div class="htl-sub">Acquisition</div>
+          </div>
+        </div>
+        <div class="htl-ev">
+          <div class="dot"></div>
+          <div class="htl-label">
+            <div class="htl-yr">Jul 2021</div>
+            <div class="htl-lbl">Promoted</div>
+            <div class="htl-sub">Engineer III</div>
+          </div>
+        </div>
+        <div class="htl-ev">
+          <div class="dot"></div>
+          <div class="htl-label">
+            <div class="htl-yr">Sep 2023</div>
+            <div class="htl-lbl">Stratagem</div>
+            <div class="htl-sub">Senior Eng. (L3)</div>
+          </div>
+        </div>
+        <div class="htl-ev acq">
+          <div class="dot"></div>
+          <div class="htl-label">
+            <div class="htl-yr">2023</div>
+            <div class="htl-lbl">&rarr; Arka</div>
+            <div class="htl-sub">Acquisition</div>
+          </div>
+        </div>
+        <div class="htl-ev">
+          <div class="dot"></div>
+          <div class="htl-label">
+            <div class="htl-yr">May 2025</div>
+            <div class="htl-lbl">Promoted</div>
+            <div class="htl-sub">Principal (L5)<br><span style="font-size:.55rem;color:#b0b8c4;font-style:italic">skipped L4</span></div>
+          </div>
+        </div>
+        <div class="htl-ev acq">
+          <div class="dot"></div>
+          <div class="htl-label">
+            <div class="htl-yr">Apr 2026</div>
+            <div class="htl-lbl">&rarr; CACI</div>
+            <div class="htl-sub">Acquisition</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slabel exp-start">Experience</div>
+
+  <div class="pgroup">
+    <div class="pgroup-lbl">Stratagem Group / Arka / CACI &nbsp;&middot;&nbsp; 2023 &ndash; Present</div>
+    <div class="roles"><strong>Principal Software Engineer (L5)</strong>, May 2025 &ndash; Present &nbsp;&middot;&nbsp; <strong>Senior Engineer (L3)</strong>, Sep 2023 &ndash; May 2025</div>
+    <div class="cards-grid">
+      <div class="card card-full">
+        <div class="card-title">Cessna &mdash; AI Assistant for Intelligence Analysis</div>
+        <div class="card-body">
+          <p>AI-powered conversational assistant that lets non-technical intelligence analysts extract insights from large volumes of complex classified data.</p>
+          <ul>
+            <li>Joined as one of eight initial engineers. Six months in, took on a technical leadership role spanning the program, focused on technical quality, architectural standards, and engineering practices as it moved from prototype to production and grew to 40+ engineers.</li>
+            <li>Developed <em>Handyman</em>, the program&rsquo;s agent framework. Originally DSPy-based, it evolved into an opinionated layer on Microsoft Agent Framework and is planned for broader company adoption.</li>
+            <li>Built agentic tool-calling systems and adopted emerging standards such as MCP and A2A early, within a Python/TypeScript microservices platform that orchestrates specialized analytic services.</li>
+            <li>Championed AI-assisted development, including teaching other engineers to use coding assistants more effectively.</li>
+            <li>Contributed to proposals for Cessna and other programs.</li>
+          </ul>
+        </div>
+        <div class="card-tech"><strong>Stack:</strong> Python, TypeScript, FastAPI, Microsoft Agent Framework, DSPy, RAG (Weaviate &rarr; OpenSearch), LangFuse, MCP, A2A, Valkey, Docker, Kubernetes, Helm, AWS, Rancher</div>
+      </div>
+      <div class="card card-full">
+        <div class="card-title">Persistent GEOINT Mission Manager</div>
+        <div class="card-body">
+          <p>Supported development of a mission management application enabling users to plan, execute, and manage operational GEOINT collection missions.</p>
+        </div>
+        <div class="card-tech"><strong>Stack:</strong> Java, TypeScript</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pgroup">
+    <div class="pgroup-lbl">Vencore / Perspecta / Peraton &nbsp;&middot;&nbsp; 2016 &ndash; 2023</div>
+    <div class="roles"><strong>Engineer III</strong>, Jul 2021 &ndash; Sep 2023 &nbsp;&middot;&nbsp; <strong>Engineer II</strong>, Jul 2018 &ndash; Jul 2021 &nbsp;&middot;&nbsp; <strong>Engineer I</strong>, Jul 2016 &ndash; Jul 2018</div>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-title">Myriad &mdash; MULTI-INT Intelligence Collection Simulation</div>
+        <div class="card-body">
+          <ul>
+            <li>Modeled the U.S. government's MULTI-INT intelligence collection lifecycle across proposed operational scenarios, computing mission effectiveness metrics to support strategic planning.</li>
+            <li>Built the pub/sub messaging services that modeled the collection pipeline, including services that simulated hypothesized collection states and compared them against ground truth.</li>
+            <li>Made significant contributions to the 3D geospatial viewer that rendered mission results on a globe, giving analysts a spatial view of collection coverage and gaps.</li>
+          </ul>
+        </div>
+        <div class="card-tech"><strong>Stack:</strong> C#, WPF, Insight3D, Neo4j, SQL</div>
+      </div>
+      <div class="card">
+        <div class="card-title">GEOINT Storage View &mdash; Cost Modeling</div>
+        <div class="card-body">
+          <ul>
+            <li>Developed an analytical model projecting U.S. government GEOINT storage infrastructure requirements to inform congressional budget planning.</li>
+            <li>Owned the tool end-to-end: designed the model, built the initial implementation in R, then fully redesigned and rewrote it in C# for long-term maintainability.</li>
+          </ul>
+        </div>
+        <div class="card-tech"><strong>Stack:</strong> R (initial), C# (rewrite)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div>
+      <div class="slabel">Education</div>
+      <div class="edu-row">
+        <span class="edu-deg">B.S., Computer Science</span>
+        <span class="edu-sch">West Chester University</span>
+      </div>
+    </div>
+    <div>
+      <div class="slabel">Certifications</div>
+      <div class="cert-list" style="margin-top:0">
+        <div>Security+</div>
+        <div>AWS Developer Associate</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

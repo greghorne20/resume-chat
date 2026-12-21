@@ -17,6 +17,7 @@ browser ── POST /api/chat (SSE) ──> FastAPI ──> Agent Framework ─�
 - `app/limits.py`: rate limits and server-side chat history
 - `app/main.py`: routes
 - `static/`: the page and PDFs (no build step)
+- `resume/`: the HTML the PDFs are printed from (not served)
 
 The agent has one tool, `load_skill`. Everything in its context is meant to be public.
 
@@ -69,8 +70,9 @@ Keep it at one replica: limits and chat history live in memory and reset on each
 
 ## Update the resume
 
-Edit `skills/greg-horne-resume/SKILL.md` (or `skills/greg-horne-projects/SKILL.md`), replace the
-PDFs in `static/`, and merge to `master`.
+Edit `skills/greg-horne-resume/SKILL.md` (or `skills/greg-horne-projects/SKILL.md`) and the
+matching HTML in `resume/`. Print each HTML file to PDF from Chromium, replace the PDFs in
+`static/`, and merge to `master`.
 
 ## License
 

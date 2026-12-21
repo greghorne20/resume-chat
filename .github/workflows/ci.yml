@@ -22,11 +22,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      # Reads .python-version, so CI uses the same Python as the image.
-      - uses: astral-sh/setup-uv@v6
+      # Reads .python-version, so CI uses the same Python as the image. setup-uv publishes no
+      # major-version tag, so pin the release; pin uv to the version the Dockerfile copies in.
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.12.10"
           enable-cache: true
 
       # --frozen installs exactly what uv.lock says instead of re-resolving.

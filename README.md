@@ -1,5 +1,7 @@
 # greghorne.dev
 
+[![check](https://github.com/greghorne20/resume-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/greghorne20/resume-chat/actions/workflows/ci.yml)
+
 My resume as an agent. The resume is an [Agent Skill](skills/greg-horne-resume/SKILL.md); a
 Microsoft Agent Framework agent loads it and answers questions about it.
 
@@ -15,6 +17,9 @@ browser ── POST /api/chat (SSE) ──> FastAPI ──> Agent Framework ─�
 - `static/`: the page and PDFs (no build step)
 
 The agent has one tool, `load_skill`. Everything in its context is meant to be public.
+
+`make check` runs ruff (format and lint), ty with every rule as an error, and the tests. CI runs
+it on every pull request, and Railway deploys `master` only after it passes.
 
 ## Develop
 
@@ -66,3 +71,8 @@ Keep it at one replica: limits and chat history live in memory and reset on each
 ## Update the resume
 
 Edit `skills/greg-horne-resume/SKILL.md`, replace the PDFs in `static/`, and merge to `master`.
+
+## License
+
+The code is MIT licensed (see [LICENSE](LICENSE)). The resume content (`skills/`, the PDFs, and
+the resume text on the page) is not; it is copyright Greg Horne.

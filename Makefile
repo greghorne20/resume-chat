@@ -1,4 +1,4 @@
-# Task runner for greghorne.dev. Each target wraps a `uv run` command.
+# Task runner for resume.greghorne.dev. Each target wraps a `uv run` command.
 # CI (.github/workflows/ci.yml) runs the same steps as `make check`.
 
 PORT  ?= 8000

@@ -12,12 +12,14 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.testclient import TestClient
 
+from app.agent import SKILLS_DIR
 from app.main import create_app
 
 calls: list[dict[str, Any]] = []
 fake = FastAPI()
 fail = {"on": False}
 truncate = {"on": False}
+load = {"skill": "greg-horne-resume"}
 
 
 @fake.post("/v1/messages")
@@ -34,7 +36,7 @@ async def messages(request: Request):
         deltas = [{"type": "text_delta", "text": t} for t in ("Greg built ", "**Handyman**.")]
     else:
         block, stop = {"type": "tool_use", "id": "toolu_1", "name": "load_skill", "input": {}}, "tool_use"
-        deltas = [{"type": "input_json_delta", "partial_json": '{"skill_name": "greg-horne-resume"}'}]
+        deltas = [{"type": "input_json_delta", "partial_json": json.dumps({"skill_name": load["skill"]})}]
     usage = {"input_tokens": 1, "output_tokens": 1}
     events = [
         {
@@ -79,6 +81,7 @@ def client(fake_url, monkeypatch):
     calls.clear()
     fail["on"] = False
     truncate["on"] = False
+    load["skill"] = "greg-horne-resume"
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     monkeypatch.setenv("ANTHROPIC_BASE_URL", fake_url)
     monkeypatch.setenv("VISITOR_HOURLY_LIMIT", "3")
@@ -142,6 +145,30 @@ def test_provider_errors_are_not_leaked(client):
 
 
 def test_pages(client):
-    for path in ("/", "/SKILL.md", "/horne_greg_resume.pdf", "/horne_greg_resume_plain.pdf", "/health"):
+    for path in (
+        "/",
+        "/SKILL.md",
+        "/projects/SKILL.md",
+        "/horne_greg_resume.pdf",
+        "/horne_greg_resume_plain.pdf",
+        "/health",
+    ):
         assert client.get(path).status_code == 200
     assert "default-src 'self'" in client.get("/").headers["content-security-policy"]
+
+
+def test_skill_folders_match_their_names():
+    folders = sorted(d.name for d in SKILLS_DIR.iterdir() if d.is_dir())
+    assert folders == ["greg-horne-projects", "greg-horne-resume"]
+    for name in folders:
+        frontmatter = (SKILLS_DIR / name / "SKILL.md").read_text().split("---")[1]
+        assert f"\nname: {name}\n" in frontmatter
+
+
+def test_both_skills_are_offered_and_projects_loads(client):
+    load["skill"] = "greg-horne-projects"
+    events = ask(client, "What side projects has he built?")
+    assert [e["type"] for e in events] == ["chat", "tool", "text", "text", "done"]
+    system = json.dumps(calls[0]["system"])
+    assert "greg-horne-resume" in system and "greg-horne-projects" in system
+    assert "Sleeper draft assistant" in json.dumps(calls[1]["messages"])

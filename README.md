@@ -1,16 +1,18 @@
-# greghorne.dev
+# resume.greghorne.dev
 
 [![check](https://github.com/greghorne20/resume-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/greghorne20/resume-chat/actions/workflows/ci.yml)
 
-My resume as an agent. The resume is an [Agent Skill](skills/greg-horne-resume/SKILL.md); a
-Microsoft Agent Framework agent loads it and answers questions about it.
+My resume as an agent. The resume is an [Agent Skill](skills/greg-horne-resume/SKILL.md), and my
+side projects are [another](skills/greg-horne-projects/SKILL.md). A Microsoft Agent Framework
+agent loads them and answers questions about them.
 
 ```
 browser ── POST /api/chat (SSE) ──> FastAPI ──> Agent Framework ──> Claude
                                                      └─ load_skill: greg-horne-resume
+                                                                greg-horne-projects
 ```
 
-- `skills/`: the resume, and the agent's only source of facts
+- `skills/`: the resume and side projects, and the agent's only source of facts
 - `app/agent.py`: instructions, model, and skill provider
 - `app/limits.py`: rate limits and server-side chat history
 - `app/main.py`: routes
@@ -52,12 +54,9 @@ One-time setup:
    low monthly spend limit.
 3. In the service's settings, set the deploy branch to `master` and turn on **Wait for CI**, so a
    push deploys only after the `check` workflow passes.
-4. Generate a Railway domain and test the chat there.
-5. Add `greghorne.dev` as a custom domain and create the DNS records Railway shows.
-
-A root domain needs a DNS provider with CNAME flattening or ALIAS records, such as Cloudflare. If
-you change nameservers, copy every existing record first, especially MX and TXT, or email to the
-domain will stop working.
+4. Generate a Railway domain and test the chat there. Point it at the port the app listens on:
+   Railway's `PORT` variable if the service has one, otherwise 8000.
+5. Add `resume.greghorne.dev` as a custom domain and create the CNAME record Railway shows.
 
 Keep it at one replica: limits and chat history live in memory and reset on each deploy.
 
@@ -70,7 +69,8 @@ Keep it at one replica: limits and chat history live in memory and reset on each
 
 ## Update the resume
 
-Edit `skills/greg-horne-resume/SKILL.md`, replace the PDFs in `static/`, and merge to `master`.
+Edit `skills/greg-horne-resume/SKILL.md` (or `skills/greg-horne-projects/SKILL.md`), replace the
+PDFs in `static/`, and merge to `master`.
 
 ## License
 
